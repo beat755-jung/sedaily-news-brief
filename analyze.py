@@ -28,6 +28,10 @@ from datetime import datetime
 from pathlib import Path
 
 import anthropic
+from dotenv import load_dotenv
+
+# .env 파일에 ANTHROPIC_API_KEY 가 있으면 불러옵니다 (없으면 그냥 넘어갑니다)
+load_dotenv()
 
 # ──────────────────────────────────────────────
 # 설정값
