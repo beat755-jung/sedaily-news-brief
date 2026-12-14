@@ -160,6 +160,10 @@ def main():
         print(f"❌ {ANALYSIS_DIR / f'{day}.json'} 파일이 없습니다. 먼저 python analyze.py 를 실행하세요.")
         sys.exit(1)
     articles = load_json(CLEAN_DIR / f"{day}.json")
+    if not articles:
+        # 주말·휴일처럼 새 기사가 없는 날은 빈 메시지를 보내지 않습니다
+        print("📭 오늘은 새 기사가 없어서 텔레그램을 보내지 않습니다.")
+        return
 
     message = build_message(day, analysis, articles)
     print(message)

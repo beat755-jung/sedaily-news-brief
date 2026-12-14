@@ -246,7 +246,10 @@ def main():
         print(f"📈 {s['name']}({s['code']}) - {s['mentions']}회 언급")
 
     brief = None
-    if use_ai:
+    has_news = any(a["news"] for a in articles)
+    if not has_news:
+        print("📭 오늘은 새 기사가 없어서 Claude 분석을 건너뜁니다.")
+    elif use_ai:
         print(f"🤖 Claude({MODEL})에게 분석을 요청하는 중...")
         history = load_recent_keywords(day)
         brief = ask_claude(build_prompt(day, articles, keywords, stocks, history))

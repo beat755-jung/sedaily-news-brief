@@ -13,7 +13,7 @@
 | 2. **정**리 | 문장 정리, 종목명·종목코드 추출 | `clean.py` | ✅ 완료 |
 | 3. **분**석 | 키워드 빈도, Claude API 요약·동향 분석 | `analyze.py` | ✅ 완료 |
 | 4. **전**달 | 텔레그램 봇으로 메시지 보내기 | `send.py` | ✅ 완료 |
-| 5. **자**동화 | GitHub Actions로 매일 9시(한국 시간) 실행 | | ⬜ |
+| 5. **자**동화 | GitHub Actions로 매일 9시(한국 시간) 실행 | `.github/workflows/daily-brief.yml` | ✅ 완료 |
 
 ## 처음 설치 (VS Code 터미널)
 
@@ -104,8 +104,42 @@ python send.py
 
 > `.env`는 `.gitignore`에 있어서 GitHub에 올라가지 않습니다. 토큰이 유출되면 BotFather에서 `/revoke`로 바로 바꾸세요.
 
+> **채널을 따로 만들 필요는 없습니다.** 내 봇과의 1:1 대화방으로 받으면 됩니다.
+> 채널로 받고 싶다면, 채널을 만들고 → 봇을 채널 **관리자**로 추가하고 → 채널에 글을 하나 올린 뒤
+> `python send.py --chat-id`를 실행하세요. `-100`으로 시작하는 채널 ID가 나옵니다.
+
 ## 하루 실행 순서
 
 ```bash
 python collect.py && python clean.py && python analyze.py && python send.py
 ```
+
+새 기사가 없는 날(주말·휴일)은 Claude 분석과 텔레그램 전송을 건너뜁니다.
+
+## 자동 실행 (GitHub Actions)
+
+`.github/workflows/daily-brief.yml`이 매일 **한국 시간 오전 9시**에 위 순서를 GitHub 서버에서 실행합니다.
+내 컴퓨터가 꺼져 있어도 됩니다.
+
+### 처음 설정 (한 번)
+
+1. 코드를 GitHub에 올립니다: `git push`
+2. GitHub 저장소 → **Settings → Secrets and variables → Actions → New repository secret**에서 3개를 등록합니다.
+
+   | 이름 | 값 |
+   |---|---|
+   | `TELEGRAM_BOT_TOKEN` | `.env`에 넣은 봇 토큰 |
+   | `TELEGRAM_CHAT_ID` | `.env`에 넣은 채팅 ID |
+   | `ANTHROPIC_API_KEY` | [Claude Console](https://platform.claude.com)에서 만든 API 키 |
+
+   > `ant auth login`은 내 컴퓨터에서만 통하므로, GitHub에서는 **API 키**가 필요합니다.
+   > `ANTHROPIC_API_KEY`를 등록하지 않으면 Claude 브리핑 없이 뉴스 제목 목록만 보냅니다.
+3. 저장소의 **Actions** 탭 → "매일 아침 뉴스 브리핑" → **Run workflow** 버튼으로 바로 실행해 봅니다.
+   텔레그램 메시지가 오면 설정 완료입니다.
+
+### 알아 둘 점
+
+- GitHub 서버가 바쁘면 9시보다 몇 분~수십 분 늦게 실행될 수 있습니다.
+- 실행이 실패하면 GitHub가 이메일로 알려 줍니다. Actions 탭에서 단계별 로그를 볼 수 있습니다.
+- 지난 분석 결과(`data/analysis/`)만 GitHub Actions 캐시에 보관해서 다음 날 동향 비교에 씁니다. 기사 원문은 보관하지 않습니다.
+- 공개 저장소에서 **60일 동안 커밋이 없으면** GitHub가 예약 실행을 자동으로 멈춥니다. Actions 탭에서 다시 켤 수 있습니다.
