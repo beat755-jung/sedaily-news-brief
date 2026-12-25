@@ -5,11 +5,12 @@
 name: 매일 아침 뉴스 브리핑
 
 on:
-  schedule:
+  # [일시 중단] 다시 시작하려면 아래 schedule 줄과 cron 줄 맨 앞의 "# "을 지우세요
+  # schedule:
     # cron은 UTC(세계 표준시) 기준입니다. 한국 시간 = UTC + 9시간
     # "0 0 * * *" = 매일 UTC 00:00 = 한국 시간 09:00
     # (GitHub 서버가 바쁘면 몇 분~수십 분 늦게 시작될 수 있습니다)
-    - cron: "0 0 * * *"
+  #   - cron: "0 0 * * *"
   workflow_dispatch:  # Actions 탭에서 "Run workflow" 버튼으로 바로 실행해 볼 수 있게 합니다
 
 jobs:
